@@ -1,0 +1,32 @@
+from datetime import datetime
+
+from sqlalchemy import DateTime, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from ..db.base import Base
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+
+    memberships: Mapped[list["OrganizationMember"]] = relationship(
+        "OrganizationMember", back_populates="user", cascade="all, delete-orphan"
+    )
+    owned_contacts: Mapped[list["Contact"]] = relationship(
+        "Contact", back_populates="owner", foreign_keys="Contact.owner_id"
+    )
+    owned_deals: Mapped[list["Deal"]] = relationship(
+        "Deal", back_populates="owner", foreign_keys="Deal.owner_id"
+    )
+    tasks: Mapped[list["Task"]] = relationship("Task", back_populates="owner")
+    activities: Mapped[list["Activity"]] = relationship(
+        "Activity", back_populates="author", foreign_keys="Activity.author_id"
+    )
+
+
